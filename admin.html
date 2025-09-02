@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - Quiz Portal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f4f4;
+    }
+    h1, h2 {
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+    li {
+      background-color: white;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+    }
+    .delete-btn {
+      margin-left: 10px;
+      color: white;
+      background-color: red;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .home-btn {
+      margin-top: 30px;
+      background-color: #28a745;
+    }
+    .home-btn:hover {
+      background-color: #1e7e34;
+    }
+  </style>
+</head>
+<body>
+  <h1>Admin Panel - Add Quiz Questions</h1>
+
+  <form id="questionForm">
+    <label for="question">Question:</label>
+    <input type="text" id="question" required />
+
+    <label for="optionA">Option A:</label>
+    <input type="text" id="optionA" required />
+
+    <label for="optionB">Option B:</label>
+    <input type="text" id="optionB" required />
+
+    <label for="optionC">Option C:</label>
+    <input type="text" id="optionC" required />
+
+    <label for="optionD">Option D:</label>
+    <input type="text" id="optionD" required />
+
+    <label for="correctAnswer">Correct Answer:</label>
+    <select id="correctAnswer" required>
+      <option value="" disabled selected>Select the correct option</option>
+      <option value="A">Option A</option>
+      <option value="B">Option B</option>
+      <option value="C">Option C</option>
+      <option value="D">Option D</option>
+    </select>
+
+    <button type="submit">Save Question</button>
+  </form>
+
+  <h2>Saved Questions</h2>
+  <ul id="questionList"></ul>
+
+  <button class="home-btn" onclick="location.href='index.html'">Back to Home</button>
+
+  <script>
+    let quizData = JSON.parse(localStorage.getItem("quizData")) || [];
+
+    const form = document.getElementById("questionForm");
+    const questionList = document.getElementById("questionList");
+
+    function renderQuestions() {
+      questionList.innerHTML = "";
+      quizData.forEach((q, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <strong>Q${index + 1}:</strong> ${q.question}<br>
+          A: ${q.options.A}, B: ${q.options.B}, C: ${q.options.C}, D: ${q.options.D}<br>
+          <strong>Answer:</strong> ${q.options[q.answer]}
+          <button class="delete-btn" onclick="deleteQuestion(${index})">Delete</button>
+        `;
+        questionList.appendChild(li);
+      });
+    }
+
+    function deleteQuestion(index) {
+      quizData.splice(index, 1);
+      localStorage.setItem("quizData", JSON.stringify(quizData));
+      renderQuestions();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const question = document.getElementById("question").value.trim();
+      const optionA = document.getElementById("optionA").value.trim();
+      const optionB = document.getElementById("optionB").value.trim();
+      const optionC = document.getElementById("optionC").value.trim();
+      const optionD = document.getElementById("optionD").value.trim();
+      const answer = document.getElementById("correctAnswer").value;
+
+      if (!question || !optionA || !optionB || !optionC || !optionD || !answer) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const newQuestion = {
+        question,
+        options: {
+          A: optionA,
+          B: optionB,
+          C: optionC,
+          D: optionD
+        },
+        answer
+      };
+
+      quizData.push(newQuestion);
+      localStorage.setItem("quizData", JSON.stringify(quizData));
+
+      form.reset();
+      renderQuestions();
+    });
+
+    // Initial rendering
+    renderQuestions();
+  </script>
+</body>
+</html>
